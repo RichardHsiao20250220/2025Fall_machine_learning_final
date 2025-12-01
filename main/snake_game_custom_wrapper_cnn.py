@@ -1,6 +1,8 @@
 import math
 
-import gym
+#import gym
+import gymnasium as gym
+
 import numpy as np
 
 from snake_game import SnakeGame
@@ -53,8 +55,8 @@ class SnakeEnv(gym.Env):
         if info["snake_size"] == self.grid_size: # Snake fills up the entire board. Game over.
             reward = self.max_growth * 0.1 # Victory reward
             self.done = True
-            if not self.silent_mode:
-                self.game.sound_victory.play()
+            #if not self.silent_mode:
+                #self.game.sound_victory.play()
             return obs, reward, self.done, info
         
         if self.reward_step_counter > self.step_limit: # Step limit reached, game over.
