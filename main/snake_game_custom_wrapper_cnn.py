@@ -95,11 +95,11 @@ class SnakeEnv(gym.Env):
             # Give a tiny reward/penalty to the agent based on whether it is heading towards the food or not.
             # Not competing with game over penalty or the food eaten reward.
             if np.linalg.norm(info["snake_head_pos"] - info["food_pos"]) < np.linalg.norm(info["prev_snake_head_pos"] - info["food_pos"]):
-                reward = 1 / info["snake_size"]
+                reward = 0.95 / info["snake_size"]
             else:
                 #reward = - 1 / info["snake_size"]
-                reward = - 1 / info["snake_size"]
-            reward = reward * 0.2 * 5 - 0.015
+                reward = - 1.05 / info["snake_size"]
+            reward = reward * 0.2 * 5
 
         # max_score: 72 + 14.1 = 86.1
         # min_score: -14.1
