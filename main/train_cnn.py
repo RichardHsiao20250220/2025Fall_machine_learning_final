@@ -73,8 +73,8 @@ def main():
             tensorboard_log=LOG_DIR
         )
     else:
-        lr_schedule = linear_schedule(2.5e-4, 2.5e-6)
-        #lr_schedule = linear_schedule(5e-4, 5e-6)
+        #lr_schedule = linear_schedule(2.5e-4, 2.5e-6)
+        lr_schedule = linear_schedule(5e-4, 5e-6)
         clip_range_schedule = linear_schedule(0.150, 0.025)
         # Instantiate a PPO agent using CUDA.
         model = MaskablePPO(
@@ -108,7 +108,7 @@ def main():
         sys.stdout = log_file
 
         model.learn(
-            total_timesteps=int(100000),#total_timesteps=int(100000000),
+            total_timesteps=int(50000),#total_timesteps=int(100000000),
             callback=[checkpoint_callback]
         )
         env.close()
