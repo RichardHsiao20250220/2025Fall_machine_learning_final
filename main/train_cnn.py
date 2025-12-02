@@ -13,9 +13,9 @@ from sb3_contrib.common.wrappers import ActionMasker
 from snake_game_custom_wrapper_cnn import SnakeEnv
 
 if torch.backends.mps.is_available():
-    NUM_ENV = 32 * 2
+    NUM_ENV = 4 * 4
 else:
-    NUM_ENV = 32
+    NUM_ENV = 4
 LOG_DIR = "logs"
 
 os.makedirs(LOG_DIR, exist_ok=True)
@@ -38,13 +38,16 @@ def make_env(seed=0):
         env = SnakeEnv(seed=seed)
         env = ActionMasker(env, SnakeEnv.get_action_mask)
         env = Monitor(env)
-        env.seed(seed)
+        #env.unwrapped.seed(seed)
+        env.reset(seed=seed)
+        #env.seed(seed)
         return env
     return _init
 
 def main():
 
     # Generate a list of random seeds for each environment.
+    print("torch.backends.mps.is_available()",torch.backends.mps.is_available())
     seed_set = set()
     while len(seed_set) < NUM_ENV:
         seed_set.add(random.randint(0, 1e9))
@@ -71,6 +74,7 @@ def main():
         )
     else:
         lr_schedule = linear_schedule(2.5e-4, 2.5e-6)
+        #lr_schedule = linear_schedule(5e-4, 5e-6)
         clip_range_schedule = linear_schedule(0.150, 0.025)
         # Instantiate a PPO agent using CUDA.
         model = MaskablePPO(
@@ -104,7 +108,7 @@ def main():
         sys.stdout = log_file
 
         model.learn(
-            total_timesteps=int(1000000),#total_timesteps=int(100000000),
+            total_timesteps=int(100000),#total_timesteps=int(100000000),
             callback=[checkpoint_callback]
         )
         env.close()

@@ -32,7 +32,9 @@ def make_env(seed=0):
         env = SnakeEnv(seed=seed)
         env = ActionMasker(env, SnakeEnv.get_action_mask)
         env = Monitor(env)
-        env.seed(seed)
+        #env.unwrapped.seed(seed)
+        env.reset(seed=seed)
+        #env.seed(seed)
         return env
     return _init
 
@@ -78,7 +80,7 @@ def main():
         sys.stdout = log_file
 
         model.learn(
-            total_timesteps=int(1000000),#total_timesteps=int(100000000),
+            total_timesteps=int(100),#total_timesteps=int(100000000),
             callback=[checkpoint_callback]
         )
         env.close()

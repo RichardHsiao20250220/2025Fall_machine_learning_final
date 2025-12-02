@@ -36,14 +36,25 @@ class SnakeEnv(gym.Env):
             self.step_limit = 1e9 # Basically no limit.
         self.reward_step_counter = 0
 
-    def reset(self):
+    def seed(self, seed=None):
+        # Gymnasium 的新方式：使用 np_random
+        self._np_random, seed = gym.utils.seeding.np_random(seed)
+        return [seed]
+
+    ##def reset(self):
+    def reset(self, **kwargs):
+        seed = kwargs.get("seed", None)
+        options = kwargs.get("options", None)
+        super().reset(seed=seed)
         self.game.reset()
 
-        self.done = False
+        self.done = False # done
+        self.terminated = False
+        self.truncated = False
         self.reward_step_counter = 0
 
         obs = self._generate_observation()
-        return obs
+        return obs, {}
     
     def step(self, action):
         self.done, info = self.game.step(action) # info = {"snake_size": int, "snake_head_pos": np.array, "prev_snake_head_pos": np.array, "food_pos": np.array, "food_obtained": bool}
@@ -55,22 +66,29 @@ class SnakeEnv(gym.Env):
         if info["snake_size"] == self.grid_size: # Snake fills up the entire board. Game over.
             reward = self.max_growth * 0.1 # Victory reward
             self.done = True
+            self.terminated = True
             #if not self.silent_mode:
                 #self.game.sound_victory.play()
-            return obs, reward, self.done, info
+            return obs, reward, self.terminated, self.truncated, info 
+            #return obs, reward, self.done, info #step return
         
         if self.reward_step_counter > self.step_limit: # Step limit reached, game over.
             self.reward_step_counter = 0
             self.done = True
+            self.truncated = True
         
         if self.done: # Snake bumps into wall or itself. Episode is over.
             # Game Over penalty is based on snake size.
             reward = - math.pow(self.max_growth, (self.grid_size - info["snake_size"]) / self.max_growth) # (-max_growth, -1)            
             reward = reward * 0.1
-            return obs, reward, self.done, info
+            if not self.truncated: # Snake bumps into wall or itself.
+                self.terminated = True
+            return obs, reward, self.terminated, self.truncated, info 
+            #return obs, reward, self.done, info #step return
           
         elif info["food_obtained"]: # Food eaten. Reward boost on snake size.
-            reward = info["snake_size"] / self.grid_size
+            #reward = info["snake_size"] / self.grid_size
+            reward = 1
             self.reward_step_counter = 0 # Reset reward step counter
         
         else:
@@ -79,13 +97,15 @@ class SnakeEnv(gym.Env):
             if np.linalg.norm(info["snake_head_pos"] - info["food_pos"]) < np.linalg.norm(info["prev_snake_head_pos"] - info["food_pos"]):
                 reward = 1 / info["snake_size"]
             else:
-                reward = - 1 / info["snake_size"]
-            reward = reward * 0.1
+                #reward = - 1 / info["snake_size"]
+                reward = - 1.2 / info["snake_size"]
+            reward = reward * 0.3
 
         # max_score: 72 + 14.1 = 86.1
         # min_score: -14.1
 
-        return obs, reward, self.done, info
+        return obs, reward, self.terminated, self.truncated, info 
+        #return obs, reward, self.done, info #step return
     
     def render(self):
         self.game.render()
