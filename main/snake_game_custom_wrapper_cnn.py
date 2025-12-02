@@ -99,7 +99,7 @@ class SnakeEnv(gym.Env):
             else:
                 #reward = - 1 / info["snake_size"]
                 reward = - 1 / info["snake_size"]
-            reward = reward * 0.2 * 5
+            reward = reward * 0.2 * 5 - 0.015
 
         # max_score: 72 + 14.1 = 86.1
         # min_score: -14.1
