@@ -80,7 +80,7 @@ class SnakeEnv(gym.Env):
         if self.done: # Snake bumps into wall or itself. Episode is over.
             # Game Over penalty is based on snake size.
             reward = - math.pow(self.max_growth, (self.grid_size - info["snake_size"]) / self.max_growth) # (-max_growth, -1)            
-            reward = reward * 0.1
+            reward = reward * 0.125
             if not self.truncated: # Snake bumps into wall or itself.
                 self.terminated = True
             return obs, reward, self.terminated, self.truncated, info 
