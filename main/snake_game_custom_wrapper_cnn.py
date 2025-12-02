@@ -80,7 +80,7 @@ class SnakeEnv(gym.Env):
         if self.done: # Snake bumps into wall or itself. Episode is over.
             # Game Over penalty is based on snake size.
             reward = - math.pow(self.max_growth, (self.grid_size - info["snake_size"]) / self.max_growth) # (-max_growth, -1)            
-            reward = reward * 0.125
+            reward = reward * 0.15
             if not self.truncated: # Snake bumps into wall or itself.
                 self.terminated = True
             return obs, reward, self.terminated, self.truncated, info 
@@ -94,11 +94,13 @@ class SnakeEnv(gym.Env):
         else:
             # Give a tiny reward/penalty to the agent based on whether it is heading towards the food or not.
             # Not competing with game over penalty or the food eaten reward.
+            curved_plenty = 0.5 / info["snake_size"]
+
             if np.linalg.norm(info["snake_head_pos"] - info["food_pos"]) < np.linalg.norm(info["prev_snake_head_pos"] - info["food_pos"]):
-                reward = 0.95 / info["snake_size"]
+                reward = (1-curved_plenty) / info["snake_size"]
             else:
                 #reward = - 1 / info["snake_size"]
-                reward = - 1.05 / info["snake_size"]
+                reward = (-1-curved_plenty) / info["snake_size"]
             reward = reward * 0.2 * 5
 
         # max_score: 72 + 14.1 = 86.1
