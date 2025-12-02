@@ -64,7 +64,7 @@ class SnakeEnv(gym.Env):
         self.reward_step_counter += 1
 
         if info["snake_size"] == self.grid_size: # Snake fills up the entire board. Game over.
-            reward = self.max_growth * 0.1 # Victory reward
+            reward = self.max_growth * 0.15 # Victory reward
             self.done = True
             self.terminated = True
             #if not self.silent_mode:
@@ -81,6 +81,8 @@ class SnakeEnv(gym.Env):
             # Game Over penalty is based on snake size.
             reward = - math.pow(self.max_growth, (self.grid_size - info["snake_size"]) / self.max_growth) # (-max_growth, -1)            
             reward = reward * 0.15
+            if reward>-3.5:
+                reward = -3.5
             if not self.truncated: # Snake bumps into wall or itself.
                 self.terminated = True
             return obs, reward, self.terminated, self.truncated, info 
@@ -94,10 +96,13 @@ class SnakeEnv(gym.Env):
         else:
             # Give a tiny reward/penalty to the agent based on whether it is heading towards the food or not.
             # Not competing with game over penalty or the food eaten reward.
-            curved_plenty = 0.5 / info["snake_size"]
+            if info["snake_size"]<10:
+                curved_plenty = 0.03*info["snake_size"]
+            else:
+                curved_plenty = 0
 
             if np.linalg.norm(info["snake_head_pos"] - info["food_pos"]) < np.linalg.norm(info["prev_snake_head_pos"] - info["food_pos"]):
-                reward = (1-curved_plenty) / info["snake_size"]
+                reward = 1 / info["snake_size"]
             else:
                 #reward = - 1 / info["snake_size"]
                 reward = (-1-curved_plenty) / info["snake_size"]
