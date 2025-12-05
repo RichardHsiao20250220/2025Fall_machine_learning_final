@@ -90,6 +90,22 @@ def main():
             clip_range=clip_range_schedule,
             tensorboard_log=LOG_DIR
         )
+    
+
+    RESUME_FROM_CHECKPOINT = False  # 從 checkpoint 繼續
+    CHECKPOINT_PATH = "trained_models_cnn_original/ppo_snake_45500000_steps.zip"
+
+    if RESUME_FROM_CHECKPOINT:
+        print(f"Loading checkpoint from {CHECKPOINT_PATH}")
+        model = MaskablePPO.load(
+            CHECKPOINT_PATH,
+            env=env,
+            device="cuda",
+            tensorboard_log=LOG_DIR
+        )
+        model.batch_size = 512
+        model.n_steps = 2048
+        print("Checkpoint loaded successfully!")
 
     # Set the save directory
     if torch.backends.mps.is_available():
