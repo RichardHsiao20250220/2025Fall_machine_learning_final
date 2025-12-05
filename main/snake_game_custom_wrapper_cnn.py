@@ -69,6 +69,12 @@ class SnakeEnv(gym.Env):
             self.terminated = True
             #if not self.silent_mode:
                 #self.game.sound_victory.play()
+            info['episode'] = {
+                'r': reward, 
+                'l': self.reward_step_counter, 
+            }
+            info['game_score'] = self.game.score
+            info['is_win'] = False
             return obs, reward, self.terminated, self.truncated, info 
             #return obs, reward, self.done, info #step return
         
@@ -87,6 +93,12 @@ class SnakeEnv(gym.Env):
             #    reward = -3.5
             if not self.truncated: # Snake bumps into wall or itself.
                 self.terminated = True
+            info['episode'] = {
+                'r': reward, 
+                'l': self.reward_step_counter, 
+            }
+            info['game_score'] = self.game.score
+            info['is_win'] = False
             return obs, reward, self.terminated, self.truncated, info 
             #return obs, reward, self.done, info #step return
           
