@@ -92,14 +92,14 @@ class SnakeEnv(gym.Env):
           
         elif info["food_obtained"]: # Food eaten. Reward boost on snake size.
             #reward = info["snake_size"] / self.grid_size
-            reward = 3
+            reward = 1
             self.reward_step_counter = 0 # Reset reward step counter
         
         else:
             # Give a tiny reward/penalty to the agent based on whether it is heading towards the food or not.
             # Not competing with game over penalty or the food eaten reward.
             if info["snake_size"]<8:
-                curved_plenty = 0.03*(8-info["snake_size"])
+                curved_plenty = 0.2
             else:
                 curved_plenty = 0
 
@@ -108,7 +108,7 @@ class SnakeEnv(gym.Env):
             else:
                 #reward = - 1 / info["snake_size"]
                 reward = (-1-curved_plenty) / info["snake_size"]
-            reward = reward #* 0.2 * 5
+            reward = reward *0.2 #* 0.2 * 5
 
         # max_score: 72 + 14.1 = 86.1
         # min_score: -14.1

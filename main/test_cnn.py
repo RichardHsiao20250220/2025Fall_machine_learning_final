@@ -11,13 +11,13 @@ if torch.backends.mps.is_available():
 else:
     MODEL_PATH = r"trained_models_cnn/ppo_snake_final"
 
-NUM_EPISODE = 10
+NUM_EPISODE = 100
 
 RENDER = True
-FRAME_DELAY = 0.05 # 0.01 fast, 0.05 slow
-ROUND_DELAY = 5
+FRAME_DELAY = 0.01 # 0.01 fast, 0.05 slow
+ROUND_DELAY = 0.2
 
-seed = random.randint(0, 1e9)
+seed = 12345 #random.randint(0, 1e9)
 print(f"Using seed = {seed} for testing.")
 
 if RENDER:

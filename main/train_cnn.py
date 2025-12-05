@@ -74,7 +74,7 @@ def main():
         )
     else:
         #lr_schedule = linear_schedule(2.5e-4, 2.5e-6)
-        lr_schedule = linear_schedule(2e-4, 2e-6)
+        lr_schedule = linear_schedule(1.7e-4, 1.7e-6) #1.5*1.7 = 2.55
         clip_range_schedule = linear_schedule(0.150, 0.025)
         # Instantiate a PPO agent using CUDA.
         model = MaskablePPO(
@@ -108,7 +108,7 @@ def main():
         sys.stdout = log_file
 
         model.learn(
-            total_timesteps=int(1024000),#total_timesteps=int(100000000),
+            total_timesteps=int(50_000_000),#total_timesteps=int(100000000),
             callback=[checkpoint_callback]
         )
         env.close()
