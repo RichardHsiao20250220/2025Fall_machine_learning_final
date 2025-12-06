@@ -13,12 +13,55 @@ from sb3_contrib.common.wrappers import ActionMasker
 from snake_game_custom_wrapper_cnn import SnakeEnv
 
 if torch.backends.mps.is_available():
-    NUM_ENV = 4 * 4
+    NUM_ENV = 8 * 4
 else:
-    NUM_ENV = 4
+    NUM_ENV = 8
 LOG_DIR = "logs"
 
 os.makedirs(LOG_DIR, exist_ok=True)
+class SnakeMetricsCallback(BaseCallback):
+    """
+    TensorBoard記錄性能
+    """
+    def __init__(self, verbose=0):
+        super(SnakeMetricsCallback, self).__init__(verbose)
+
+        self.episode_game_scores = []
+        self.episode_wins = []
+        self.episode_count = 0
+        
+    def _on_step(self) -> bool:
+        infos = self.locals.get("infos", [])
+        for info in infos:
+            if "episode" in info:
+                self.episode_count += 1
+                
+                if self.episode_count <= 5:
+                    print(f"\n=== Episode {self.episode_count} ===")
+                    print(f"Info keys: {list(info.keys())}")
+                    if "game_score" in info:
+                        print(f"  game_score: {info['game_score']}")
+                    if "is_win" in info:
+                        print(f"  is_win: {info['is_win']}")
+                
+                if "game_score" in info:
+                    self.episode_game_scores.append(info["game_score"])
+                if "is_win" in info:
+                    self.episode_wins.append(1 if info["is_win"] else 0)
+        return True
+    
+    def _on_rollout_end(self) -> None:
+        if self.episode_game_scores:
+            self.logger.record("game_metrics/mean_game_score", np.mean(self.episode_game_scores))
+            self.logger.record("game_metrics/max_game_score", np.max(self.episode_game_scores))
+            self.logger.record("game_metrics/min_game_score", np.min(self.episode_game_scores))
+            
+            self.episode_game_scores = []
+        
+        if self.episode_wins:
+            self.logger.record("game_metrics/win_rate", np.mean(self.episode_wins) * 100)
+            self.logger.record("game_metrics/total_wins", np.sum(self.episode_wins))
+            self.episode_wins = []
 
 # Linear scheduler
 def linear_schedule(initial_value, final_value=0.0):
@@ -123,9 +166,11 @@ def main():
     with open(log_file_path, 'w') as log_file:
         sys.stdout = log_file
 
+        metrics_callback = SnakeMetricsCallback()
+
         model.learn(
             total_timesteps=int(50_000_000),#total_timesteps=int(100000000),
-            callback=[checkpoint_callback]
+            callback=[checkpoint_callback, metrics_callback]
         )
         env.close()
 
