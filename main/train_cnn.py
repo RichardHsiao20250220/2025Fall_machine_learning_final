@@ -9,6 +9,8 @@ from stable_baselines3.common.callbacks import CheckpointCallback
 
 from stable_baselines3.common.callbacks import BaseCallback
 
+import numpy as np
+
 from sb3_contrib import MaskablePPO
 from sb3_contrib.common.wrappers import ActionMasker
 
@@ -171,7 +173,7 @@ def main():
         metrics_callback = SnakeMetricsCallback()
 
         model.learn(
-            total_timesteps=int(100_000),#(50_000_000),#total_timesteps=int(100000000),
+            total_timesteps=int(50_000_000),#total_timesteps=int(100000000),
             callback=[checkpoint_callback, metrics_callback]
         )
         env.close()
