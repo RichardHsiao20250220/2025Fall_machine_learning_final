@@ -19,7 +19,7 @@ from snake_game_custom_wrapper_cnn import SnakeEnv
 if torch.backends.mps.is_available():
     NUM_ENV = 8 * 4
 else:
-    NUM_ENV = 8
+    NUM_ENV = 4
 LOG_DIR = "logs"
 
 os.makedirs(LOG_DIR, exist_ok=True)
@@ -139,8 +139,8 @@ def main():
         )
     
 
-    RESUME_FROM_CHECKPOINT = False  # 從 checkpoint 繼續
-    CHECKPOINT_PATH = "trained_models_cnn_original/ppo_snake_45500000_steps.zip"
+    RESUME_FROM_CHECKPOINT = True  # 從 checkpoint 繼續
+    CHECKPOINT_PATH = "trained_models_cnn/ppo_snake_4125000_steps.zip"
 
     if RESUME_FROM_CHECKPOINT:
         print(f"Loading checkpoint from {CHECKPOINT_PATH}")
@@ -152,6 +152,7 @@ def main():
         )
         model.batch_size = 512
         model.n_steps = 2048
+        lr_schedule = linear_schedule(0.000156, 1.7e-6)
         print("Checkpoint loaded successfully!")
 
     # Set the save directory
@@ -161,7 +162,7 @@ def main():
         save_dir = "trained_models_cnn"
     os.makedirs(save_dir, exist_ok=True)
 
-    checkpoint_interval = 15625 # checkpoint_interval * num_envs = total_steps_per_checkpoint
+    checkpoint_interval = 15625 * 2 # checkpoint_interval * num_envs = total_steps_per_checkpoint
     checkpoint_callback = CheckpointCallback(save_freq=checkpoint_interval, save_path=save_dir, name_prefix="ppo_snake")
 
     # Writing the training logs from stdout to a file
@@ -173,7 +174,7 @@ def main():
         metrics_callback = SnakeMetricsCallback()
 
         model.learn(
-            total_timesteps=int(50_000_000),#total_timesteps=int(100000000),
+            total_timesteps=int(50_000_000 - 4125000),#total_timesteps=int(100000000),
             callback=[checkpoint_callback, metrics_callback]
         )
         env.close()
