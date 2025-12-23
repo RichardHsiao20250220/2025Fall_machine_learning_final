@@ -7,15 +7,15 @@ from sb3_contrib import MaskablePPO
 from snake_game_custom_wrapper_cnn import SnakeEnv
 
 if torch.backends.mps.is_available():
-    MODEL_PATH = r"trained_models_cnn_mps/ppo_snake_final"
+    MODEL_PATH = CHECKPOINT_PATH = "trained_models_cnn/ppo_snake_5875000_steps.zip"# r"trained_models_cnn_mps/ppo_snake_final"
 else:
-    MODEL_PATH = r"trained_models_cnn/ppo_snake_final"
+    MODEL_PATH = CHECKPOINT_PATH = "trained_models_cnn/ppo_snake_5875000_steps.zip"#r"trained_models_cnn/ppo_snake_final"
 
 NUM_EPISODE = 100
 
 RENDER = True
-FRAME_DELAY = 0.01 # 0.01 fast, 0.05 slow
-ROUND_DELAY = 0.2
+FRAME_DELAY = 0.001 # 0.01 fast, 0.05 slow
+ROUND_DELAY = 0.02
 
 seed = 12345 #random.randint(0, 1e9)
 print(f"Using seed = {seed} for testing.")

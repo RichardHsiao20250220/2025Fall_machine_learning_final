@@ -1,0 +1,2 @@
+20M : Average Score: 439.7, Min Score: 130, Max Score: 650
+10M : Average Score: 323.7, Min Score: 20, Max Score: 580

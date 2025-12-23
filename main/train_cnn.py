@@ -121,7 +121,7 @@ def main():
         )
     else:
         #lr_schedule = linear_schedule(2.5e-4, 2.5e-6)
-        lr_schedule = linear_schedule(1.7e-4, 1.7e-6) #1.5*1.7 = 2.55
+        lr_schedule = linear_schedule(0.000112, 1.7e-6) #linear_schedule(1.7e-4, 1.7e-6) #1.5*1.7 = 2.55
         clip_range_schedule = linear_schedule(0.150, 0.025)
         # Instantiate a PPO agent using CUDA.
         model = MaskablePPO(
@@ -140,7 +140,7 @@ def main():
     
 
     RESUME_FROM_CHECKPOINT = True  # 從 checkpoint 繼續
-    CHECKPOINT_PATH = "trained_models_cnn/ppo_snake_4125000_steps.zip"
+    CHECKPOINT_PATH = "trained_models_cnn/ppo_snake_15875000_steps.zip"
 
     if RESUME_FROM_CHECKPOINT:
         print(f"Loading checkpoint from {CHECKPOINT_PATH}")
@@ -152,7 +152,7 @@ def main():
         )
         model.batch_size = 512
         model.n_steps = 2048
-        lr_schedule = linear_schedule(0.000156, 1.7e-6)
+        #lr_schedule = linear_schedule(0.000112, 1.7e-6)
         print("Checkpoint loaded successfully!")
 
     # Set the save directory
@@ -174,7 +174,7 @@ def main():
         metrics_callback = SnakeMetricsCallback()
 
         model.learn(
-            total_timesteps=int(50_000_000 - 4125000),#total_timesteps=int(100000000),
+            total_timesteps=int(50_000_000 - 4125000 - 15875000),#total_timesteps=int(100000000),
             callback=[checkpoint_callback, metrics_callback]
         )
         env.close()
